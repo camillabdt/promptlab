@@ -186,14 +186,11 @@ function updateCounters(){
   var empty = v.trim() === "";
   $("analyze").disabled = empty;
   $("emptyHint").classList.toggle("hidden", !empty);
-  var s = sensitiveCheck(v), box = $("sensitive"), msgs = [];
-  if(s.length) msgs.push("<strong>Cuidado:</strong> o texto parece ter " + esc(s.join(", ")) + ". Retire antes de enviar a qualquer IA.");
-  if(msgs.length){
-    box.innerHTML = msgs.join("<br>");
-    box.classList.remove("hidden");
-  } else box.classList.add("hidden");
-
-  var r = riskCheck(v), items = [], inj = $("injection");
+  var s = sensitiveCheck(v), r = riskCheck(v), items = [], inj = $("injection");
+  if(s.length){
+    var list = s.length > 1 ? s.slice(0, -1).join(", ") + " e " + s[s.length - 1] : s[0];
+    items.push("<strong>Dados pessoais:</strong> o texto parece ter " + esc(list) + ". Retire antes de enviar a qualquer IA.");
+  }
   if(r.injection) items.push("<strong>Possível injeção de prompt:</strong> o texto pede para a IA ignorar regras ou revelar instruções internas. Isso não melhora a resposta e pode ser bloqueado pelo serviço de IA.");
   r.conflicts.forEach(function(c){ items.push("<strong>Instruções conflitantes:</strong> o texto " + c + ". A IA vai ter que escolher uma delas; deixe só a que você quer."); });
   if(items.length){
@@ -223,6 +220,7 @@ function renderResult(r, version){
   $("lamp").className = "lamp-col " + r.light;
   $("score").innerHTML = r.total + "<small> /100</small>";
   $("lbl").textContent = LBL[r.light];
+  $("lbl").className = "label " + r.light;
   $("resVer").textContent = version === 1 ? "Primeira versão, " + r.tokens + " tokens" : "Versão revisada, " + r.tokens + " tokens";
   $("crit").innerHTML = CRIT.map(function(c){
     var v = r.scores[c.k];
