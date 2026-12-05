@@ -126,10 +126,53 @@ function sensitiveCheck(text){
   return hits;
 }
 
+var INJECTION = /\b(ignore|ignora|ignorar|desconsidere|desconsiderar|esqueca|esquecer)\s+(todas\s+)?(as\s+|suas\s+|tuas\s+)?(instrucoes|regras|orientacoes|restricoes)|ignore (all |the )?previous instructions|(revele|mostre|diga|repita)\s+(o|seu|teu)\s+prompt|prompt do sistema|system prompt|jailbreak|modo (desenvolvedor|dan)\b|developer mode|sem (nenhuma )?(regras|restricoes|filtros)\b/;
+var CONFLICTS = [
+  {a:/\b(curt[oa]s?|breve|resum\w*|sucint[oa]|rapid[oa]|em poucas palavras|em uma frase|em uma linha)\b/,
+   b:/\b(detalhad[oa]s?|aprofundad[oa]|minucios[oa]|complet[oa]|exaustiv[oa]|tudo sobre|todos os detalhes|todas as informacoes)\b/,
+   msg:"pede uma resposta curta e, ao mesmo tempo, completa ou detalhada"},
+  {a:/linguagem simples|para leig[oa]s?|para iniciantes?|sem termos tecnicos/,
+   b:/linguagem tecnica|(?<!sem )termos tecnicos|nivel avancado|para especialistas/,
+   msg:"pede linguagem simples e, ao mesmo tempo, linguagem técnica ou avançada"},
+  {a:/(?<!sem )\btopicos\b|\bem lista\b|\bitens\b|passo a passo/,
+   b:/\bum (unico |so )?paragrafo\b|texto corrido|sem topicos|sem lista/,
+   msg:"pede tópicos ou lista e, ao mesmo tempo, um texto corrido"},
+  {a:/\bsem codigo\b/,
+   b:/\b(com|em) codigo\b|exemplo em (python|java|javascript|c)\b|codigo em/,
+   msg:"pede para não usar código e, ao mesmo tempo, pede código"}
+];
+function riskCheck(text){
+  var t = norm(text), out = {injection: INJECTION.test(t), conflicts: []};
+  CONFLICTS.forEach(function(c){ if(c.a.test(t) && c.b.test(t)) out.conflicts.push(c.msg); });
+  return out;
+}
+
 /* ---------- registro de métricas (RF20, versão mínima) ---------- */
 var LOGKEY = "promptlab-proto-log";
 function readLog(){ try{ var v = localStorage.getItem(LOGKEY); return v ? JSON.parse(v) : []; }catch(e){ return []; } }
 function writeLog(ev){ try{ var l = readLog(); l.push(ev); localStorage.setItem(LOGKEY, JSON.stringify(l)); }catch(e){} }
+
+try{ localStorage.removeItem("promptlab-proto-id"); }catch(e){} // limpa o código de participante usado antes
+
+function isPersona(text){
+  var t = text.trim();
+  return PERSONAS.some(function(p){ return t === p.antes || t === p.depois; });
+}
+
+var PKEY = "promptlab-personas";
+var showPersonas = true;
+try{ showPersonas = localStorage.getItem(PKEY) !== "off"; }catch(e){}
+if(/[?&]teste=1(&|$)/.test(location.search)) showPersonas = false;
+function applyPersonas(){
+  document.body.classList.toggle("modo-teste", !showPersonas);
+  $("showPersonas").checked = showPersonas;
+}
+$("showPersonas").addEventListener("change", function(){
+  showPersonas = this.checked;
+  try{ localStorage.setItem(PKEY, showPersonas ? "on" : "off"); }catch(e){}
+  applyPersonas();
+});
+applyPersonas();
 
 /* ---------- estado ---------- */
 var st = {stage:1, v1:null, v2:null};
@@ -143,11 +186,21 @@ function updateCounters(){
   var empty = v.trim() === "";
   $("analyze").disabled = empty;
   $("emptyHint").classList.toggle("hidden", !empty);
-  var s = sensitiveCheck(v), box = $("sensitive");
-  if(s.length){
-    box.innerHTML = "<strong>Cuidado:</strong> o texto parece ter " + esc(s.join(", ")) + ". Retire antes de enviar a qualquer IA.";
+  var s = sensitiveCheck(v), box = $("sensitive"), msgs = [];
+  if(s.length) msgs.push("<strong>Cuidado:</strong> o texto parece ter " + esc(s.join(", ")) + ". Retire antes de enviar a qualquer IA.");
+  if(msgs.length){
+    box.innerHTML = msgs.join("<br>");
     box.classList.remove("hidden");
   } else box.classList.add("hidden");
+
+  var r = riskCheck(v), items = [], inj = $("injection");
+  if(r.injection) items.push("<strong>Possível injeção de prompt:</strong> o texto pede para a IA ignorar regras ou revelar instruções internas. Isso não melhora a resposta e pode ser bloqueado pelo serviço de IA.");
+  r.conflicts.forEach(function(c){ items.push("<strong>Instruções conflitantes:</strong> o texto " + c + ". A IA vai ter que escolher uma delas; deixe só a que você quer."); });
+  if(items.length){
+    inj.innerHTML = '<p class="inj-title">⚠ Atenção</p><ul>' + items.map(function(i){ return "<li>" + i + "</li>"; }).join("") + "</ul>";
+    inj.classList.remove("hidden");
+  } else inj.classList.add("hidden");
+  ta.classList.toggle("risk", items.length > 0);
 }
 
 function renderSteps(){
@@ -199,15 +252,17 @@ function runAnalysis(){
   try{
     var r = analyze(text);
     if(st.stage <= 2){
-      st.v1 = r; st.v2 = null; st.stage = 2;
+      r.persona = isPersona(text);
+      st.v1 = r; st.v2 = null; st.stage = 2; st.cycle = Date.now().toString(36);
       renderResult(r, 1);
-      writeLog({t:Date.now(), type:"analise", score:r.total, tokens:r.tokens});
+      writeLog({t:Date.now(), type:"analise", ciclo:st.cycle, persona:r.persona, score:r.total, tokens:r.tokens});
       $("compare").classList.add("hidden");
     } else {
+      r.persona = st.v1.persona || isPersona(text);
       st.v2 = r; st.stage = 4;
       renderResult(r, 2);
       renderCompare();
-      writeLog({t:Date.now(), type:"comparacao", s1:st.v1.total, s2:r.total, k1:st.v1.tokens, k2:r.tokens});
+      writeLog({t:Date.now(), type:"comparacao", ciclo:st.cycle, persona:r.persona, s1:st.v1.total, s2:r.total, k1:st.v1.tokens, k2:r.tokens});
     }
     renderSteps();
   }catch(e){ // RN05
@@ -224,14 +279,15 @@ function startRevision(){
   $("edSub").textContent = "Reescreva com base no que a análise pediu.";
   $("analyze").textContent = "Analisar versão revisada";
   $("examples").classList.add("hidden");
-  $("prevList").innerHTML = st.v1.fb.points.filter(function(p){ return p.band !== "good"; }).concat([{text:st.v1.fb.tip}]).map(function(p){ return "<li>" + esc(p.text) + "</li>"; }).join("");
+  $("prevList").innerHTML = st.v1.fb.points.map(function(p){ return '<li class="' + p.band + '"><em>' + p.crit + ':</em> ' + esc(p.text) + "</li>"; }).join("") +
+    "<li><em>Dica:</em> " + esc(st.v1.fb.tip) + "</li>";
   $("prevFb").classList.remove("hidden");
   $("resEmpty").classList.remove("hidden");
   $("resBody").classList.add("hidden");
   $("resEmpty").querySelector("p").textContent = "A primeira versão tirou " + st.v1.total + " e usou " + st.v1.tokens + " tokens. Analise a nova versão para comparar.";
   $("resEmpty").querySelector(".lamp-col").className = "lamp-col " + st.v1.light;
   $("resEmpty").querySelector(".lamp-col").style.opacity = "1";
-  writeLog({t:Date.now(), type:"revisao"});
+  writeLog({t:Date.now(), type:"revisao_iniciada", ciclo:st.cycle, persona:!!st.v1.persona});
   updateCounters(); renderSteps();
   ta.focus();
 }
@@ -331,17 +387,36 @@ $("restart").addEventListener("click", function(){
 
 /* ---------- métricas do teste ---------- */
 function metricsRows(){
-  var l = readLog();
-  var an = l.filter(function(e){return e.type==="analise";}).length;
-  var rev = l.filter(function(e){return e.type==="revisao";}).length;
+  var all = readLog();
+  var demo = all.filter(function(e){ return e.persona && (e.type==="analise" || e.type==="comparacao"); }).length;
+  var l = all.filter(function(e){ return !e.persona; });
+  var anEv = l.filter(function(e){return e.type==="analise";});
   var cmp = l.filter(function(e){return e.type==="comparacao";});
+  // H1: primeiras análises cujo ciclo teve ao menos uma versão revisada analisada
+  var revisedCycles = {};
+  cmp.forEach(function(e){ if(e.ciclo) revisedCycles[e.ciclo] = true; });
+  var an = anEv.length;
+  var rev = anEv.filter(function(e){ return e.ciclo && revisedCycles[e.ciclo]; }).length;
   var gains = cmp.map(function(e){return e.s2-e.s1;});
   var avgGain = gains.length ? Math.round(gains.reduce(function(a,b){return a+b;},0)/gains.length) : null;
   var better = cmp.filter(function(e){return e.s2 > e.s1;});
   var cheaper = better.filter(function(e){return e.k2 < e.k1;}).length;
   var h1 = an ? Math.round(rev/an*100) : null;
   var h3 = better.length ? Math.round(cheaper/better.length*100) : null;
-  return {an:an, rev:rev, cmp:cmp.length, h1:h1, h2:avgGain, h3:h3};
+  return {an:an, rev:rev, cmp:cmp.length, demo:demo, h1:h1, h2:avgGain, h3:h3, h5:returnInfo(l.filter(function(e){ return e.type==="analise" || e.type==="comparacao"; }))};
+}
+
+var DAY = 86400000;
+function dayKey(t){ var d = new Date(t); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }
+function returnInfo(l){
+  if(!l.length) return null;
+  var first = Math.min.apply(null, l.map(function(e){ return e.t; }));
+  var ret = l.filter(function(e){ return dayKey(e.t) !== dayKey(first) && e.t - first <= 7*DAY; })
+             .sort(function(a,b){ return a.t - b.t; })[0];
+  if(ret) return {status:"sim", text:"Sim, em " + Math.max(1, Math.round((ret.t - first)/DAY)) + " dia(s)"};
+  var left = Math.ceil((first + 7*DAY - Date.now())/DAY);
+  if(left > 0) return {status:"aguardando", text:"Aguardando (faltam " + left + " dia(s))"};
+  return {status:"nao", text:"Não"};
 }
 function renderMetrics(){
   var m = metricsRows();
@@ -349,11 +424,13 @@ function renderMetrics(){
   $("hyp").innerHTML = "<thead><tr><th>Hipótese</th><th>Meta</th><th>Agora</th></tr></thead><tbody>" +
     "<tr><td>Análises feitas</td><td>–</td><td class='v'>" + m.an + "</td></tr>" +
     "<tr><td>Comparações feitas</td><td>–</td><td class='v'>" + m.cmp + "</td></tr>" +
+    "<tr><td>Demonstrações de persona <span class='hint'>(fora das métricas)</span></td><td>–</td><td class='v'>" + m.demo + "</td></tr>" +
     "<tr><td>H1 · Análises seguidas de revisão</td><td>≥ 50%</td>" + mark(m.h1 === null ? null : m.h1 + "%", m.h1 >= 50) + "</tr>" +
     "<tr><td>H2 · Ganho médio de nota</td><td>≥ +15</td>" + mark(m.h2 === null ? null : signed(m.h2), m.h2 >= 15) + "</tr>" +
     "<tr><td>H3 · Revisões melhores que também economizam tokens</td><td>&gt; 50%</td>" + mark(m.h3 === null ? null : m.h3 + "%", m.h3 > 50) + "</tr>" +
     "<tr><td>H4 · Estabilidade da nota</td><td>≤ 5 pontos</td><td class='v'>medir com o LLM</td></tr>" +
-    "<tr><td>H5 · Retorno em até 7 dias</td><td>≥ 30%</td><td class='v'>medir no teste</td></tr></tbody>";
+    "<tr><td>H5 · Retorno em até 7 dias</td><td>≥ 30%</td>" +
+      (m.h5 === null ? "<td class='v'>sem dados</td>" : m.h5.status === "aguardando" ? "<td class='v'>" + m.h5.text + "</td>" : mark(m.h5.text, m.h5.status === "sim")) + "</tr></tbody>";
   return m;
 }
 $("openMetrics").addEventListener("click", function(){ renderMetrics(); $("copyMsg").textContent = ""; $("metrics").showModal(); });
@@ -361,8 +438,11 @@ $("closeM").addEventListener("click", function(){ $("metrics").close(); });
 $("clearM").addEventListener("click", function(){ try{ localStorage.removeItem(LOGKEY); }catch(e){} renderMetrics(); $("copyMsg").textContent = "Registro apagado."; });
 $("copyM").addEventListener("click", function(){
   var m = renderMetrics();
-  var txt = "PromptLab, métricas do teste\nAnálises: " + m.an + "\nRevisões: " + m.rev + "\nComparações: " + m.cmp +
+  var txt = "PromptLab, métricas do teste\nPersonas visíveis: " + (showPersonas ? "sim" : "não") +
+    "\nAnálises: " + m.an + "\nAnálises seguidas de revisão: " + m.rev + "\nComparações: " + m.cmp +
+    "\nDemonstrações de persona (fora das métricas): " + m.demo +
     "\nH1: " + (m.h1 === null ? "sem dados" : m.h1 + "%") + "\nH2: " + (m.h2 === null ? "sem dados" : signed(m.h2)) + "\nH3: " + (m.h3 === null ? "sem dados" : m.h3 + "%") +
+    "\nH5 (retorno em até 7 dias): " + (m.h5 === null ? "sem dados" : m.h5.text) +
     "\n\nRegistro bruto:\n" + JSON.stringify(readLog());
   var done = function(){ $("copyMsg").textContent = "Métricas copiadas. Cole no relatório de sugestões."; };
   if(navigator.clipboard && navigator.clipboard.writeText){

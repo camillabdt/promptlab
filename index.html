@@ -18,7 +18,10 @@
         <p>Ideias mais claras. Perguntas melhores.</p>
       </div>
     </div>
-    <button class="ghost" id="openMetrics" type="button">Métricas do teste</button>
+    <div class="top-actions">
+      <label class="switch"><input type="checkbox" id="showPersonas" role="switch" checked><span class="switch-track" aria-hidden="true"></span>Mostrar personas</label>
+      <button class="ghost" id="openMetrics" type="button">Métricas do teste</button>
+    </div>
   </header>
 
   <ol class="steps" id="steps" aria-label="Etapas do ciclo">
@@ -34,11 +37,16 @@
       <h2 id="edTitle">Comece por aqui</h2>
       <p class="sub" id="edSub">Do jeito que você mandaria para o ChatGPT, o Gemini ou o Claude.</p>
       <label for="prompt" class="hidden">Texto do prompt</label>
-      <textarea id="prompt" placeholder="Ex.: Explique recursão para um estudante do 3º semestre de Computação, com um exemplo em Python e em até 5 tópicos curtos."></textarea>
+      <textarea id="prompt" aria-describedby="injection" placeholder="Ex.: Explique recursão para um estudante do 3º semestre de Computação, com um exemplo em Python e em até 5 tópicos curtos."></textarea>
+      <div class="inj hidden" id="injection" role="alert"></div>
       <div class="counters" aria-live="polite">
         <span><strong id="cW">0</strong> palavras</span>
         <span><strong id="cC">0</strong> caracteres</span>
         <span><strong id="cT">0</strong> tokens (estimativa)</span>
+      </div>
+      <div class="prev hidden" id="prevFb">
+        <h3>O que a primeira análise pediu</h3>
+        <ul id="prevList"></ul>
       </div>
       <div class="warn hidden" id="sensitive" role="alert"></div>
       <p class="note">Na versão final, o prompt é enviado a um serviço de IA externo. Não inclua nomes, documentos, contatos ou dados de participantes de pesquisa. Neste protótipo, nada sai do seu navegador.</p>
@@ -66,10 +74,6 @@
           <dt>Especificidade</dt><dd>Números (“3 exemplos”), o tema exato (“pilha, fila e lista ligada”) e um limite (“apenas o básico”, “sem fórmulas”, “foque em…”).</dd>
         </dl>
       </details>
-      <div class="prev hidden" id="prevFb">
-        <h3>O que a primeira análise pediu</h3>
-        <ul id="prevList"></ul>
-      </div>
     </section>
 
     <section class="panel" id="result" aria-live="polite" aria-labelledby="resTitle">
