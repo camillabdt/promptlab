@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=31f1a1bf-5716-4cb6-be02-384cb30f7070
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PromptLab · Protótipo do MVP</title>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20data-codex-favicon-badge%3D%22codex-favicon-badge%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cimage%20href%3D%22data%3Aimage%2Fbmp%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAC7klEQVR4nMRXTWgTQRR%2Bs4m1SdoEm81uNwaJKIK92R4reBCqgqkeBBW8KIi9CFZP6kFPPdp6UcTqVRCsojf17B948OBF8aDEJps%2FaJPumna745ukCcl2N83sRvwgbGbnvfm%2BffPem10B%2FjME8ABRGr4WlYcfJZPJfnAJAi4hSvHbFOitjeHrQJ%2FvZDqd1oETriJgIWeY0FfXX7iJBLcAG%2FKmiIpWfQ4jI33AAa4tiMaU6%2Bgx08mGAhkv5RbfQZfgiwAhlztOA8zykDP4gQvU5zRDKMwV8pmrwAlOAR3Jp8EFPAvwQu5ZgFdyBtskjMUSe2GLCuEgJ6KojIqSMmXXJzYJYHVukvXv2GLnwUFgF%2BT%2BHbH4wais3MXS%2FUkF%2BEwB7pe16stEIhFoW8tK3tZkCH1cVLMX8Z%2FJhlFJyaDDk0Juc7aHE4khf9U4TAhJoeMkVkwE7PEG2%2FaJRtsmjuQ2IkRx575C4fe3xlRElnf7QJjEiBxHw0NIug26Q1MEqZMrUyxEjuYUZor5zM3GEEN7A2NyDuXvB5fASD0tqIuna3tMKe18igmgtY1NuoTky7CxNW5Awaywa62z6VrlS2BgcAnDcdRqyBKumKs%2FPctmTauoaP9JX6nM%2ByPhez6TfiVEMHB6F%2F62Q3d4Vsxlz7MHaEvCIVm5goSzreSt2Y5JmMV7r%2FDeJbA8PctufdUcR6cUhvQUesedyTNn8bpW47DOoohpJLljV2ooQMWLZK0OGwgYrQMgkBQmNiYojNmR2wpgkGVZUlU1Z73fFFDz3FJEE5Ik7TGoMFbKZxdwaLTO8b0PtArgFOEETy%2BlQMkF7JgPvazjTUAPRHgX4FEEpwM1oIMIMaY84F3Tx2McDIYNTNtjjgYERvuD4bd%2FtPIv%2BBcCdK38MRQawBZKJhxMFkr5zBxwVAWXAAZtpfIe2%2FYy1u8RKzk2mTNgqfOeC2DAc%2BCDRUSDfI1zKXcCGiJCocEMtuwfxfrZwE3O4PrjtFf4CwAA%2F%2F%2BMaWjMAAAABklEQVQDAJFmOGirMg%2BsAAAAAElFTkSuQmCC%22%20width%3D%2232%22%20height%3D%2232%22%20opacity%3D%220.3%22%20%2F%3E%3Cpath%20d%3D%22M3.04536%204.45259C2.7582%203.60299%203.60299%202.7582%204.45259%203.04536L14.1828%206.33403C15.1637%206.66558%2015.0872%208.08006%2014.0715%208.39045L10.2994%209.54319C9.93919%209.65327%209.65327%209.93919%209.54319%2010.2994L8.39046%2014.0715C8.08007%2015.0872%206.66558%2015.1637%206.33404%2014.1828L3.04536%204.45259Z%22%20fill%3D%22black%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%20fill%22%20transform%3D%22translate(-2%20-2)%20scale(2.1)%22%20%2F%3E%3C%2Fsvg%3E" data-codex-favicon-badge="true" data-codex-favicon-badge-created="true"></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <h1><span class="logo-icon" aria-hidden="true">✦</span> PromptLab<span class="logo-dot">.</span></h1>
+        <p>Ideias mais claras. Perguntas melhores.</p>
+      </div>
+    </div>
+    <button class="ghost" id="openMetrics" type="button">Métricas do teste</button>
+  </header>
+
+  <ol class="steps" id="steps" aria-label="Etapas do ciclo">
+    <li data-s="1" class="now" aria-current="step"><b>1</b>Escrever</li>
+    <li data-s="2"><b>2</b>Analisar</li>
+    <li data-s="3"><b>3</b>Revisar</li>
+    <li data-s="4"><b>4</b>Comparar</li>
+  </ol>
+
+  <div class="intro"><span class="eyebrow">SEU LABORATÓRIO DE IDEIAS</span><h2>Seu próximo prompt<br><em>pode ir mais longe.</em></h2><p>Experimente, receba orientações e descubra como pequenas mudanças podem transformar seus pedidos.</p><div class="intro-pills"><span>✦ Análise instantânea</span><span>↗ Evolução visível</span><span>♡ Aprenda praticando</span></div></div>
+  <main class="grid">
+    <section class="panel" aria-labelledby="edTitle">
+      <h2 id="edTitle">Comece por aqui</h2>
+      <p class="sub" id="edSub">Do jeito que você mandaria para o ChatGPT, o Gemini ou o Claude.</p>
+      <label for="prompt" class="hidden">Texto do prompt</label>
+      <textarea id="prompt" placeholder="Ex.: Explique recursão para um estudante do 3º semestre de Computação, com um exemplo em Python e em até 5 tópicos curtos."></textarea>
+      <div class="counters" aria-live="polite">
+        <span><strong id="cW">0</strong> palavras</span>
+        <span><strong id="cC">0</strong> caracteres</span>
+        <span><strong id="cT">0</strong> tokens (estimativa)</span>
+      </div>
+      <div class="warn hidden" id="sensitive" role="alert"></div>
+      <p class="note">Na versão final, o prompt é enviado a um serviço de IA externo. Não inclua nomes, documentos, contatos ou dados de participantes de pesquisa. Neste protótipo, nada sai do seu navegador.</p>
+      <div class="err hidden" id="error" role="alert"></div>
+      <div class="row">
+        <button class="primary" id="analyze" type="button" disabled>Analisar prompt</button>
+        <span class="hint" id="emptyHint">Digite um prompt para analisar.</span>
+      </div>
+      <div class="examples" id="examples">
+        Experimente uma persona:
+        <div class="demo-choices">
+          <div class="demo-choice"><button type="button" data-ex="0">Mateus · primeira tentativa</button><button class="demo-better" type="button" data-demo="0">Ver como melhorar →</button></div>
+          <div class="demo-choice"><button type="button" data-ex="1">Priscila · primeira tentativa</button><button class="demo-better" type="button" data-demo="1">Ver como melhorar →</button></div>
+          <div class="demo-choice"><button type="button" data-ex="2">Diego · primeira tentativa</button><button class="demo-better" type="button" data-demo="2">Ver como melhorar →</button></div>
+        </div>
+        <label class="avatar-toggle"><input type="checkbox" id="avatarEnabled" checked> Mostrar avatar nas demonstrações</label>
+      </div>
+      <details class="words">
+        <summary>Palavras que elevam a nota</summary>
+        <dl>
+          <dt>Clareza do objetivo</dt><dd>Comece pelo verbo da tarefa: explique, compare, liste, resuma, corrija, crie, cite.</dd>
+          <dt>Contexto relevante</dt><dd>Quem você é (“sou estudante do 3º semestre de…”), o nível (“para iniciante”, “em linguagem simples”) e o uso (“para estudar para a prova”, “para o meu TCC”).</dd>
+          <dt>Formato da saída</dt><dd>Estrutura (“em tópicos”, “em tabela”, “passo a passo”), tamanho (“em até 5 tópicos”, “no máximo 100 palavras”) e apoio (“com 1 exemplo”, “com uma analogia”).</dd>
+          <dt>Concisão</dt><dd>Sem cumprimentos, “por favor”, “eu queria saber se” e repetições. Abaixo de 90 palavras.</dd>
+          <dt>Especificidade</dt><dd>Números (“3 exemplos”), o tema exato (“pilha, fila e lista ligada”) e um limite (“apenas o básico”, “sem fórmulas”, “foque em…”).</dd>
+        </dl>
+      </details>
+      <div class="prev hidden" id="prevFb">
+        <h3>O que a primeira análise pediu</h3>
+        <ul id="prevList"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="result" aria-live="polite" aria-labelledby="resTitle">
+      <div class="empty" id="resEmpty">
+        <div>
+          <div class="lamp-col" style="margin:0 auto 1rem;width:max-content" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p>A análise aparece aqui.</p>
+        </div>
+      </div>
+      <div id="resBody" class="hidden">
+        <h2 id="resTitle" class="hidden">Resultado da análise</h2>
+        <div class="verdict">
+          <div class="lamp-col" id="lamp" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div>
+            <div class="score" id="score">0<small> /100</small></div>
+            <div class="label" id="lbl"></div>
+            <div class="hint" id="resVer"></div>
+          </div>
+        </div>
+        <div class="crit" id="crit"></div>
+        <h3 style="font-size:1rem;margin-bottom:.6rem">O que mudar</h3>
+        <ul class="fb" id="fb"></ul>
+        <div class="tip" id="tip"></div>
+        <div id="to100"></div>
+        <div class="row" id="resActions"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel hidden" id="compare" aria-labelledby="cmpTitle">
+    <div class="cmp-head">
+      <div>
+        <h2 id="cmpTitle">Antes e depois</h2>
+        <p class="sub" style="margin:0">A primeira versão ao lado da revisada.</p>
+      </div>
+      <div class="row" style="margin:0">
+        <button class="secondary" id="again" type="button">Revisar de novo</button>
+        <button class="ghost" id="restart" type="button">Começar do zero</button>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric">
+        <h3>Nota</h3>
+        <div class="flow" id="mScoreFlow"></div>
+        <div class="big" id="mScore"></div>
+      </div>
+      <div class="metric">
+        <h3>Tokens</h3>
+        <div class="flow" id="mTokFlow"></div>
+        <div class="big" id="mTok"></div>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="ct" id="ctab"></table>
+    </div>
+    <h3 style="font-size:1rem;margin-bottom:.6rem">O que mudou no texto</h3>
+    <div class="diff-wrap"><table class="diff" id="diff"></table></div>
+    <div class="legend"><span><del>riscado</del>: saiu</span><span><ins style="text-decoration:underline">sublinhado</ins>: entrou</span></div>
+  </section>
+
+  <section id="personas" aria-labelledby="figTitle">
+    <h2 id="figTitle">Como cada persona pode perguntar melhor</h2>
+    <p class="sub">A primeira tentativa de cada persona do Marco 1 e uma versão reescrita com as dicas da análise. As notas são calculadas pelas mesmas regras do protótipo.</p>
+    <div class="pgrid" id="pgrid"><article class="pcard"><h3>Mateus</h3><p class="perfil">20 anos, Ciência da Computação, iniciante em IA. Quer entender o conteúdo, não decorar.</p><div class="antes"><div class="lab">Antes <span>28 · 5 tokens</span></div><blockquote>me fala sobre recursão</blockquote><button type="button" data-try="0:antes">Testar este prompt</button></div><div class="depois"><div class="lab">Depois <span>100 · 57 tokens</span></div><blockquote>Sou estudante do 3º semestre de Ciência da Computação e vou estudar para a prova. Explique recursão para iniciante, em até 5 tópicos curtos, com 1 exemplo em Python. Foque apenas em funções recursivas simples, sem falar de árvores.</blockquote><button type="button" data-try="0:depois">Testar este prompt</button></div><p class="mudou">Disse quem é e para que precisa, pediu formato e tamanho e limitou o assunto.</p></article><article class="pcard"><h3>Priscila</h3><p class="perfil">34 anos, bootcamp noturno. Escreve muito por medo de não ser entendida.</p><div class="antes"><div class="lab">Antes <span>20 · 130 tokens</span></div><blockquote>Olá, tudo bem? Eu queria saber se você poderia, por favor, me ajudar com uma coisa. Eu estou estudando e eu tenho uma prova e eu queria entender melhor o assunto da prova, que é sobre estruturas de dados, e estruturas de dados é um assunto que eu tenho dificuldade, então eu queria que você me explicasse estruturas de dados de alguma forma que eu entenda, se possível, porque eu tenho muita dificuldade com estruturas de dados e na verdade eu não sei bem por onde começar a estudar estruturas de dados. Obrigada!</blockquote><button type="button" data-try="1:antes">Testar este prompt</button></div><div class="depois"><div class="lab">Depois <span>100 · 52 tokens</span></div><blockquote>Sou aluna iniciante de um bootcamp e vou estudar para uma prova. Explique pilha, fila e lista ligada em linguagem simples, em até 5 tópicos curtos, com 1 exemplo em Python para cada. Use apenas o básico.</blockquote><button type="button" data-try="1:depois">Testar este prompt</button></div><p class="mudou">Cortou cortesias e repetições, nomeou o tema exato e pediu formato. Menos tokens, nota maior.</p></article><article class="pcard"><h3>Diego</h3><p class="perfil">19 anos, Sistemas de Informação. Usa o prompt que o colega mandou.</p><div class="antes"><div class="lab">Antes <span>38 · 28 tokens</span></div><blockquote>Aja como especialista. Faça um resumo completo do texto abaixo com todas as informações importantes e coisas relevantes.</blockquote><button type="button" data-try="2:antes">Testar este prompt</button></div><div class="depois"><div class="lab">Depois <span>100 · 51 tokens</span></div><blockquote>Sou aluno do 2º semestre de Sistemas de Informação. Resuma o texto abaixo em linguagem simples, para um trabalho da disciplina. Responda em até 5 tópicos e cite apenas os 3 argumentos principais, sem opiniões.</blockquote><button type="button" data-try="2:depois">Testar este prompt</button></div><p class="mudou">Trocou “coisas relevantes” por um pedido exato, disse o uso e definiu o tamanho.</p></article></div>
+  </section>
+</div>
+
+<dialog id="demoDialog" class="demo-dialog" aria-labelledby="demoTitle">
+  <h2 id="demoTitle">Veja a evolução</h2>
+  <div class="demo-avatar" id="demoAvatar"><span class="demo-face" aria-hidden="true">💡</span><span>Uma dica do PromptLab para você!</span></div>
+  <div id="demoContent"></div>
+  <p class="hint">As notas são calculadas pelas regras deste protótipo. Uma pontuação maior indica mais critérios identificados, e não garante a precisão da resposta de uma IA.</p>
+  <div class="row"><button class="primary" type="button" id="tryImproved">Analisar versão melhorada</button><button class="secondary" type="button" id="closeDemo">Fechar</button></div>
+</dialog>
+
+<dialog id="metrics" aria-labelledby="mTitle">
+  <h2 id="mTitle">Métricas do teste</h2>
+  <p class="sub">Registro anônimo das sessões feitas neste navegador.</p>
+  <table class="hyp" id="hyp"></table>
+  <div class="row">
+    <button class="secondary" id="copyM" type="button">Copiar métricas</button>
+    <button class="ghost" id="clearM" type="button">Apagar registro</button>
+    <button class="primary" id="closeM" type="button">Fechar</button>
+  </div>
+  <p class="hint" id="copyMsg" style="margin-top:.6rem"></p>
+</dialog>
+
+<script src="assets/app.js" defer></script>
+
+
+
+</body></html>
