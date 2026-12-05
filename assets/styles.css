@@ -153,3 +153,22 @@ textarea.risk,textarea.risk:focus{border-color:#e8833a;box-shadow:0 0 0 3px #fde
 .inj-title{margin:0 0 .3rem;font-weight:700;color:#c25e10}
 .inj ul{margin:0;padding-left:1.1rem}
 .inj li{margin-bottom:.25rem}
+
+/* Sinaleira com cara de semáforo: caixa escura, três luzes na ordem vermelho, amarelo e verde, só a da nota acesa */
+.lamp-col{display:inline-flex;flex-direction:column;align-items:center;gap:6px;flex:none;padding:8px 7px;border-radius:14px;background:linear-gradient(180deg,#3b3152,#231b36);box-shadow:inset 0 1px 0 #ffffff1f,0 6px 16px #2a1f4433}
+.lamp-col i{display:block;width:18px;height:18px;border:0;border-radius:50%;opacity:.2;box-shadow:inset 0 -2px 3px #0006;transition:opacity .25s,box-shadow .25s}
+.lamp-col i:nth-child(1){background:var(--red);color:var(--red)}
+.lamp-col i:nth-child(2){background:var(--amber);color:var(--amber)}
+.lamp-col i:nth-child(3){background:var(--green);color:var(--green)}
+.lamp-col.red i:nth-child(1),.lamp-col.amber i:nth-child(2),.lamp-col.green i:nth-child(3){opacity:1;border:0;box-shadow:0 0 12px 3px currentColor,inset 0 2px 3px #ffffff80,inset 0 -2px 3px #0003}
+.verdict{flex-direction:row;align-items:center;gap:1.25rem}
+.verdict .lamp-col{flex-direction:column;gap:7px;padding:10px 8px}
+.verdict .lamp-col i{width:24px;height:24px}
+.empty .lamp-col{gap:7px;padding:10px 8px}
+.empty .lamp-col i{width:22px;height:22px}
+.lamp-col.sm{flex-direction:row;gap:3px;padding:3px 5px;border-radius:99px;vertical-align:middle}
+.lamp-col.sm i{width:8px;height:8px}
+.label.red{color:var(--red)}.label.amber{color:var(--amber)}.label.green{color:var(--green)}
+
+/* Mensagem de falha (RN05) no mesmo formato do alerta, em vermelho */
+.err{margin:1rem 0 0;padding:.75rem .95rem;border:1px solid #f1b3b8;border-left:5px solid var(--red);border-radius:12px;background:#fdeef0;color:#7c2129;font-size:.88rem;line-height:1.5}
